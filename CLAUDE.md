@@ -278,7 +278,15 @@ paths and data, layered colour-tinted shadows, and a single `--ease`.
 
 ## Deployment
 
-- Covered by the global CLAUDE.md: localhost until Charles explicitly says to push.
+- **Standing instruction (December 2026), overriding the global "never push" rule for this
+  repository only:** every verified change is committed and pushed to `main` straight away,
+  without asking. A local post-commit hook (not in the repository) also pushes each commit on
+  `main` and logs to `.git/auto-push.log`. Test before committing, and check the staged diff
+  for anything private, because a commit goes public within seconds. Release tags (`v*`),
+  which build installers, still need Charles to ask.
+- This is the only Audiobox on the owner's machine. The Desktop shortcut runs the source with
+  Electron (`electron .`), not a packed build, so it always shows the latest code; restart it
+  to pick up a change. The separate personal copy is no longer used.
 - The code lives in the public GitHub repository `charlesgoldman0-source/audiobox`. Because
   it is public, never commit a token, a Client ID, a personal path, or a playlist: the
   gitignore covers `.audiobox-spotify.json` and `.audiobox-library.json`, and it must stay
