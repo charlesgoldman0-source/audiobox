@@ -91,7 +91,8 @@ async function start() {
 
   const win = new BrowserWindow({
     width: 1280,
-    height: 900,
+    // AUDIOBOX_SHOT_HEIGHT lets a screenshot check capture the whole page at once.
+    height: Number(process.env.AUDIOBOX_SHOT_HEIGHT) || 900,
     minWidth: 880,
     minHeight: 600,
     backgroundColor: '#0f0c0a',
@@ -119,6 +120,11 @@ async function start() {
   // Test hook: capture the window to a PNG and quit, so a build can be checked without a hand.
   if (process.env.AUDIOBOX_SHOT) {
     await new Promise((resolve) => setTimeout(resolve, Number(process.env.AUDIOBOX_SHOT_WAIT || 4000)));
+    // AUDIOBOX_SHOT_SCROLL=1 captures the bottom of the page instead of the top.
+    if (process.env.AUDIOBOX_SHOT_SCROLL) {
+      await win.webContents.executeJavaScript('window.scrollTo(0, document.body.scrollHeight)');
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
     const image = await win.webContents.capturePage();
     writeFileSync(process.env.AUDIOBOX_SHOT, image.toPNG());
     app.quit();

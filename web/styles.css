@@ -51,6 +51,8 @@
   display: none !important;
 }
 
+html { color-scheme: dark; }
+
 html,
 body {
   margin: 0;
@@ -362,6 +364,8 @@ body::before {
 }
 
 .eyebrow {
+  margin: 0;
+  font-weight: 400;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.28em;
@@ -390,11 +394,15 @@ body::before {
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--slate-mute);
-  text-decoration: line-through;
-  text-decoration-color: rgba(107, 106, 102, 0.5);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The old name is struck through only once a new name sits under it. */
+.nameplate:has(.nameplate__to:not(:empty)) .nameplate__from {
+  text-decoration: line-through;
+  text-decoration-color: rgba(107, 106, 102, 0.5);
 }
 
 .nameplate__to {
@@ -649,8 +657,11 @@ body::before {
     border-color 0.18s var(--ease), opacity 0.18s var(--ease);
 }
 
-.btn:hover { background: var(--wax-edge); transform: translateY(-1px); }
-.btn:active { transform: translateY(0); }
+.btn:hover { background: var(--wax-edge); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+}
+.btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 0.1s; }
 .btn:focus-visible { outline: 2px solid var(--screen-cyan); outline-offset: 2px; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
@@ -752,7 +763,8 @@ select.input { cursor: pointer; }
 
 /* The count sits left; the buttons group on the right, however many there are. */
 .crate__tracks-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
-#tracksCount { font-family: var(--font-mono); font-size: 0.78rem; color: var(--bone-dim); margin-right: auto; }
+#tracksCount { font-family: var(--font-mono); font-size: 0.78rem; color: var(--bone-dim); }
+.crate__tracks-head .libbar__count { margin-right: auto; }
 
 .searchlist {
   list-style: none;
@@ -802,9 +814,10 @@ select.input { cursor: pointer; }
 
 .libbar {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  margin-top: 2px;
   padding-top: 14px;
   border-top: 1px solid var(--wax-edge);
 }
@@ -1075,11 +1088,53 @@ select.input { cursor: pointer; }
   }
 }
 
-/* The Apple Music note sits above whichever sign-in state is showing. */
-.signin__note { margin-bottom: 14px; }
 
 /* A link inside a message, for "Open in Spotify" or "Reconnect Spotify". */
 .crate__msg a { color: var(--screen-cyan); text-decoration: underline; text-underline-offset: 2px; }
 .crate__msg a:hover { color: var(--bone); }
 .crate__msg a:active { opacity: 0.8; }
 .crate__msg a:focus-visible { outline: 2px solid var(--screen-cyan); outline-offset: 2px; border-radius: 2px; }
+
+/* ---- Lead panel: the playlist is the first job, so its link box is the biggest target ---- */
+
+.crate--lead { gap: 16px; }
+.input--lead { padding: 14px 16px; font-size: 0.92rem; }
+.crate--lead .crate__field > .btn--primary { padding: 14px 22px; }
+
+/* ---- Folded Folders panel: set once, so it stays one quiet row until opened ---- */
+
+.fold { gap: 0; }
+.fold[open] { gap: 14px; }
+.fold__summary {
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  gap: 12px;
+}
+.fold__summary::-webkit-details-marker { display: none; }
+.fold__summary .eyebrow { margin-right: auto; display: flex; align-items: center; gap: 10px; }
+.fold__summary .eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s var(--ease);
+}
+.fold[open] .fold__summary .eyebrow::before { transform: rotate(45deg); }
+.fold__summary:hover .eyebrow { color: var(--jog-amber); }
+.fold__summary:active .eyebrow { opacity: 0.8; }
+.fold__summary:focus-visible { outline: 2px solid var(--screen-cyan); outline-offset: 4px; }
+
+/* Row actions appear on the row under the pointer, so the list reads as names first.
+   Touch screens keep them visible, and a vinyl-marked row keeps its violet button. */
+@media (hover: hover) and (pointer: fine) {
+  .searchrow__copy,
+  .searchrow__vbtn { opacity: 0; transition-property: background, color, border-color, transform, opacity; }
+  .searchrow:hover .searchrow__copy,
+  .searchrow:hover .searchrow__vbtn,
+  .searchrow:focus-within .searchrow__copy,
+  .searchrow:focus-within .searchrow__vbtn,
+  .searchrow[data-vinyl="1"] .searchrow__vbtn { opacity: 1; }
+}

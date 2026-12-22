@@ -148,8 +148,8 @@ function renderLists(files) {
   el('queueCount').textContent = String(queued);
   el('flaggedCount').textContent = String(flagged);
   el('queueHint').textContent = queued
-    ? `${queued} ready. ${flagged} flagged for a manual fix.`
-    : 'No tracks with usable tags were found.';
+    ? `${queued} ready${flagged ? `, ${flagged} flagged` : ''}`
+    : 'No usable tags found';
 
   // Preview the first track in the nameplate.
   const first = files.find((f) => f.status !== 'flagged' && f.status !== 'error');
@@ -171,13 +171,14 @@ function markRow(name, state) {
 async function chooseFolder() {
   const btn = el('chooseBtn');
   btn.disabled = true;
-  el('stageState').textContent = 'Opening folder picker';
+  el('stageState').textContent = 'Choosing…';
   try {
     const { folder } = await (await fetch('/api/pick-folder', { method: 'POST' })).json();
     if (!folder) { el('stageState').textContent = currentFolder ? 'Ready' : 'Idle'; return; }
     currentFolder = folder;
     el('sourcePath').textContent = folder;
-    el('stageState').textContent = 'Scanning';
+    el('sourceBox').hidden = false;
+    el('stageState').textContent = 'Scanning…';
     clearScreen();
     setChain('idle');
     const { files, error } = await (await fetch('/api/scan', {
@@ -238,7 +239,7 @@ function processFolder() {
   if (!currentFolder) return;
   el('processBtn').disabled = true;
   el('chooseBtn').disabled = true;
-  el('stageState').textContent = 'Processing';
+  el('stageState').textContent = 'Processing…';
   attachProcessStream(new EventSource(`/api/process?folder=${encodeURIComponent(currentFolder)}`));
 }
 
@@ -265,7 +266,7 @@ const sp = {
   link: el('playlistLink'),
   signin: el('signin'),
   // Target this panel by label: the Folders panel is also a .crate and comes first.
-  crate: document.querySelector('[aria-label="Playlist to search list"]'),
+  crate: el('playlistCrate'),
 };
 
 function spotifyShow(which) {
@@ -298,7 +299,7 @@ async function makeSpotifyPlaylist() {
   let status = {};
   try { status = await (await fetch('/api/spotify/status')).json(); } catch { /* treated as not signed in */ }
   if (!status.connected) {
-    spotifyMessage('Making a playlist needs your Spotify account. Sign in under "Sign in to read your private playlists" first.');
+    spotifyMessage('Connect Spotify first, under Private Spotify playlists.');
     return;
   }
   if (!status.canWrite) {
@@ -308,8 +309,8 @@ async function makeSpotifyPlaylist() {
   const btn = el('spotifyPlaylistBtn');
   const original = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Making playlist...';
-  spotifyMessage('Looking each track up on Spotify.', 'ok');
+  btn.textContent = 'Making…';
+  spotifyMessage('Matching on Spotify…', 'ok');
   try {
     const state = await (await fetch('/api/library/state')).json();
     const tracks = (state.checklist || []).map((t) => ({ artist: t.artist || '', title: t.title || '', line: t.line || '' }));
@@ -344,7 +345,7 @@ async function copyText(text, btn) {
       setTimeout(() => { btn.removeAttribute('data-copied'); btn.textContent = original; }, 1200);
     }
   } catch {
-    spotifyMessage('Copy did not work. Select the text and copy it by hand.');
+    spotifyMessage('Copy failed. Select the text and copy it by hand.');
   }
 }
 
@@ -361,20 +362,32 @@ async function refreshSpotify() {
     spotifyShow('browse');
     await loadPlaylists();
   } else if (status.configured) {
-    sp.state.textContent = 'Ready to sign in';
+    sp.state.textContent = 'Ready';
     sp.crate.classList.remove('crate--ready');
     spotifyShow('connect');
   } else {
-    sp.state.textContent = 'Paste a link';
+    sp.state.textContent = 'Ready';
     sp.crate.classList.remove('crate--ready');
     spotifyShow('setup');
   }
 }
 
+// An expired sign-in is a next step, not an error: say so on the badge and show Connect.
+function sessionExpired() {
+  sp.state.textContent = 'Reconnect';
+  sp.crate.classList.remove('crate--ready');
+  spotifyShow('connect');
+  sp.signin.open = true;
+}
+
 async function loadPlaylists() {
   try {
     const { playlists, error } = await (await fetch('/api/spotify/playlists')).json();
-    if (error) { spotifyMessage(error); return; }
+    if (error) {
+      if (/expired/i.test(error)) { sessionExpired(); return; }
+      spotifyMessage(error);
+      return;
+    }
     sp.select.innerHTML = '';
     for (const p of playlists) {
       const opt = document.createElement('option');
@@ -383,7 +396,7 @@ async function loadPlaylists() {
       opt.textContent = p.public ? p.name : `${p.name}  (private)`;
       sp.select.appendChild(opt);
     }
-    spotifyMessage(playlists.length ? '' : 'No playlists were found on your account.');
+    spotifyMessage(playlists.length ? '' : 'No playlists on this account.');
   } catch { spotifyMessage('Could not load your playlists.'); }
 }
 
@@ -401,7 +414,7 @@ function tracksEndpointFor(ref) {
 // the two paths behave identically from here on.
 async function loadPlaylistInto(ref, fallbackName) {
   if (!ref) return;
-  spotifyMessage('Reading the playlist.', 'ok');
+  spotifyMessage('Reading…', 'ok');
   try {
     const res = await (await fetch(`${tracksEndpointFor(ref)}?id=${encodeURIComponent(ref)}`)).json();
     if (res.error) { spotifyMessage(res.error); return; }
@@ -433,7 +446,7 @@ async function addSingleTrack(tracks) {
   el('libBar').hidden = false;
   startLibraryPolling();
   const line = (tracks[0] && tracks[0].line) || '';
-  spotifyMessage(state.added ? `Added to the list: ${line}` : `Already on the list: ${line}`, 'ok');
+  spotifyMessage(state.added ? `Added: ${line}` : `Already listed: ${line}`, 'ok');
   sp.link.value = '';
 }
 
@@ -445,7 +458,7 @@ function loadTracks() {
 // The no-setup path: paste a link from Spotify's Share menu and read it straight away.
 function loadTracksFromLink() {
   const link = sp.link.value.trim();
-  if (!link) { spotifyMessage('Paste a playlist or song link first.'); return; }
+  if (!link) { spotifyMessage('Paste a link first.'); return; }
   // The folder is named after the playlist, and a pasted link carries no name, so the
   // checklist name is left empty and the server falls back to the playlist ID.
   return loadPlaylistInto(link, '');
@@ -481,8 +494,7 @@ async function pollLibrary() {
   have.textContent = `Have ${state.got} of ${state.total}`;
   const accounted = state.got + (state.vinylCount || 0);
   have.setAttribute('data-full', state.total > 0 && accounted === state.total ? '1' : '0');
-  const unmatchedSongs = Math.max(0, state.total - state.got);
-  el('libMeta').textContent = `${state.incomingCount} pulled, ${unmatchedSongs} song${unmatchedSongs === 1 ? '' : 's'} unmatched, ${state.readyCount} finished`;
+  el('libMeta').textContent = `${state.incomingCount} pulled, ${state.readyCount} finished`;
   el('autoPullToggle').checked = Boolean(state.autoPull);
   el('convertBtn').disabled = state.incomingCount === 0;
   el('zipBtn').disabled = state.readyCount === 0;
@@ -492,7 +504,7 @@ function convertLibrary() {
   el('convertBtn').disabled = true;
   el('processBtn').disabled = true;
   el('chooseBtn').disabled = true;
-  el('stageState').textContent = 'Processing';
+  el('stageState').textContent = 'Processing…';
   attachProcessStream(new EventSource('/api/library/convert'), () => {
     pollLibrary();
   });
@@ -597,7 +609,7 @@ el('autoPullToggle').addEventListener('change', async (event) => {
 el('pullNowBtn').addEventListener('click', async () => {
   const btn = el('pullNowBtn');
   btn.disabled = true;
-  btn.textContent = 'Pulling';
+  btn.textContent = 'Pulling…';
   try {
     const result = await (await fetch('/api/library/pull', { method: 'POST' })).json();
     await pollLibrary();
@@ -606,7 +618,7 @@ el('pullNowBtn').addEventListener('click', async () => {
     const skipped = result.skipped || [];
     if (result.error) spotifyMessage(result.error);
     else if (skipped.length) spotifyMessage(`Pulled ${moved}. Left behind: ${skipped.map((x) => `${x.name} (${x.reason})`).join('; ')}.`, moved ? 'ok' : 'warn');
-    else spotifyMessage(moved ? `Pulled ${moved} file${moved === 1 ? '' : 's'}.` : 'Nothing finished to pull yet.', 'ok');
+    else spotifyMessage(moved ? `Pulled ${moved} file${moved === 1 ? '' : 's'}.` : 'Nothing new to pull.', 'ok');
   } finally { btn.disabled = false; btn.textContent = 'Pull now'; }
 });
 el('convertBtn').addEventListener('click', convertLibrary);
@@ -624,9 +636,9 @@ sp.link.addEventListener('keydown', (event) => {
 // by an environment variable rather than in here.
 
 const FOLDER_LABELS = {
-  soulseekComplete: 'Soulseek finished downloads',
+  soulseekComplete: 'Soulseek downloads folder',
   incoming: 'Staging folder',
-  ready: 'Finished tracks',
+  ready: 'Finished folder',
 };
 
 function foldersMessage(text, kind) {
@@ -657,11 +669,11 @@ function renderFolders(state) {
 
     if (fromEnv[key]) {
       note.hidden = false;
-      note.textContent = 'Set by an environment variable, which overrides this panel.';
+      note.textContent = 'Set by an environment variable.';
       pick.disabled = true;
     } else if (missing) {
       note.hidden = false;
-      note.textContent = 'This folder does not exist yet. Check Soulseek’s download folder in its Options.';
+      note.textContent = 'Not found. Check the download folder in Soulseek’s options.';
       pick.disabled = false;
     } else {
       note.hidden = true;
@@ -670,7 +682,8 @@ function renderFolders(state) {
     }
   }
 
-  el('foldersState').textContent = exists.soulseekComplete ? 'Ready' : 'Check Soulseek folder';
+  el('foldersState').textContent = exists.soulseekComplete ? 'Ready' : 'Check';
+  if (!exists.soulseekComplete) el('foldersPanel').open = true;
 }
 
 async function refreshFolders() {
@@ -688,7 +701,7 @@ async function changeFolder(key, button) {
   foldersMessage('');
   button.disabled = true;
   const original = button.textContent;
-  button.textContent = 'Choosing';
+  button.textContent = 'Choosing…';
   try {
     const picked = await (await fetch('/api/pick-folder', {
       method: 'POST',

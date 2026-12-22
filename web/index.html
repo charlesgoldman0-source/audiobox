@@ -18,15 +18,14 @@
       <div class="brand">
         <span class="brand__mark" aria-hidden="true"></span>
         <span class="brand__name">Audiobox</span>
-        <span class="brand__sub">DJ track prep</span>
       </div>
 
       <div class="faceplate__status">
         <!-- The one-off converter, separate from the library folders panel below. Named
              after its job so the two folder controls cannot be confused. -->
         <button class="btn btn--ghost" id="chooseBtn" type="button">Convert a folder</button>
-        <div class="source" title="Folder to convert">
-          <span class="source__label">Source</span>
+        <div class="source" id="sourceBox" title="Folder to convert" hidden>
+          <span class="source__label">Folder</span>
           <span class="source__path" id="sourcePath">No folder chosen</span>
         </div>
         <div class="engine" id="engine" data-state="checking">
@@ -37,100 +36,35 @@
     </header>
 
 
-    <!-- The three folders the library moves tracks through. Shown as a path because that
-         is what it is: Soulseek writes, Audiobox stages, finished tracks land. -->
-    <section class="crate" aria-label="Folders">
+    <section class="crate crate--lead" id="playlistCrate" aria-label="Playlist">
       <div class="crate__head">
-        <span class="eyebrow">Folders</span>
-        <span class="crate__state" id="foldersState">Loading</span>
-      </div>
-
-      <p class="crate__copy">
-        Audiobox watches the folder Soulseek finishes downloads into, stages what it pulls,
-        and writes finished tracks to the last folder. Set each one to suit your machine.
-      </p>
-
-      <ol class="folders" id="folders">
-        <li class="folder" data-key="soulseekComplete">
-          <span class="folder__step" aria-hidden="true">From</span>
-          <div class="folder__detail">
-            <span class="crate__label">Soulseek finished downloads</span>
-            <span class="folder__path" data-path>Loading</span>
-            <span class="folder__note" data-note hidden></span>
-          </div>
-          <button class="btn btn--ghost btn--sm" type="button" data-pick>Change</button>
-        </li>
-        <li class="folder" data-key="incoming">
-          <span class="folder__step" aria-hidden="true">Through</span>
-          <div class="folder__detail">
-            <span class="crate__label">Staging folder</span>
-            <span class="folder__path" data-path>Loading</span>
-            <span class="folder__note" data-note hidden></span>
-          </div>
-          <button class="btn btn--ghost btn--sm" type="button" data-pick>Change</button>
-        </li>
-        <li class="folder" data-key="ready">
-          <span class="folder__step" aria-hidden="true">To</span>
-          <div class="folder__detail">
-            <span class="crate__label">Finished tracks</span>
-            <span class="folder__path" data-path>Loading</span>
-            <span class="folder__note" data-note hidden></span>
-          </div>
-          <button class="btn btn--ghost btn--sm" type="button" data-pick>Change</button>
-        </li>
-      </ol>
-
-      <p class="crate__msg" id="foldersMsg" hidden></p>
-    </section>
-
-    <section class="crate" aria-label="Playlist to search list">
-      <div class="crate__head">
-        <span class="eyebrow">Playlist to search list</span>
+        <h2 class="eyebrow">Playlist</h2>
         <span class="crate__state" id="spotifyState">Ready</span>
       </div>
 
-      <p class="crate__copy">
-        Turn a Spotify, Apple Music or SoundCloud playlist into a copy-paste search list
-        for Soulseek. Paste a playlist link to start, or a single song's link to add it to
-        the list. No account needed. Audiobox reads track names only and never downloads
-        anything from any of them.
-      </p>
-
       <div class="crate__field">
-        <input class="input" id="playlistLink" type="text" placeholder="Paste a playlist or song link from Spotify, Apple Music or SoundCloud" autocomplete="off" spellcheck="false" />
-        <button class="btn btn--primary" id="loadLinkBtn" type="button">Load tracks</button>
+        <input class="input input--lead" id="playlistLink" name="playlistLink" type="url" inputmode="url" aria-label="Playlist or song link" placeholder="Paste a Spotify, Apple Music or SoundCloud link…" autocomplete="off" spellcheck="false" />
+        <button class="btn btn--primary" id="loadLinkBtn" type="button">Load</button>
       </div>
 
-      <!-- Signing in is optional and only unlocks private playlists. Spotify caps an app at
-           five signed-in users, so each person uses their own free Client ID. -->
+      <!-- Signing in is optional and only unlocks private Spotify playlists. Spotify caps an
+           app at five signed-in users, so each person uses their own free Client ID; the
+           README explains why. -->
       <details class="signin" id="signin">
-        <summary class="signin__summary">Sign in to read your private playlists</summary>
+        <summary class="signin__summary">Private Spotify playlists</summary>
 
         <div class="signin__body">
-          <!-- Apple Music has no sign-in path here: Apple's API hands out tokens only to paid
-               Apple Developer Program members, so a private Apple Music playlist must be shared
-               publicly and pasted as a link instead. -->
-          <p class="crate__copy signin__note">
-            Signing in covers Spotify. Apple Music offers no sign-in without a paid Apple
-            Developer membership, and SoundCloud no longer issues API keys, so share a playlist
-            on either of those publicly and paste its link.
-          </p>
           <div class="crate__body" id="spotifySetup" hidden>
             <p class="crate__copy">
-              Spotify allows only five signed-in users per app, so Audiobox cannot ship a
-              shared login. Create your own free app on the Spotify developer dashboard, add
-              the redirect URL below to it, then paste its Client ID here. This takes a few
-              minutes once. Creating an app needs Spotify Premium.
+              Create a free app on the Spotify developer dashboard, add this redirect URL,
+              then paste its Client ID.
             </p>
-            <div class="crate__redirect">
-              <span class="crate__label">Redirect URL for the Spotify app</span>
-              <div class="crate__redirect-row">
-                <code id="spotifyRedirect">http://127.0.0.1:4848/api/spotify/callback</code>
-                <button class="btn btn--ghost btn--sm" id="copyRedirectBtn" type="button">Copy</button>
-              </div>
+            <div class="crate__redirect-row">
+              <code id="spotifyRedirect">http://127.0.0.1:4848/api/spotify/callback</code>
+              <button class="btn btn--ghost btn--sm" id="copyRedirectBtn" type="button">Copy</button>
             </div>
             <div class="crate__field">
-              <input class="input" id="clientIdInput" type="text" placeholder="Paste your Spotify Client ID" autocomplete="off" spellcheck="false" />
+              <input class="input" id="clientIdInput" name="clientId" type="text" aria-label="Spotify Client ID" placeholder="Client ID…" autocomplete="off" spellcheck="false" />
               <button class="btn btn--ghost" id="saveClientBtn" type="button">Save</button>
             </div>
           </div>
@@ -142,39 +76,35 @@
 
           <div class="crate__body" id="spotifyBrowse" hidden>
             <div class="crate__field">
-              <select class="input" id="playlistSelect" aria-label="Choose a playlist"></select>
-              <button class="btn btn--ghost" id="loadTracksBtn" type="button">Load tracks</button>
+              <select class="input" id="playlistSelect" aria-label="Your playlists"></select>
+              <button class="btn btn--ghost" id="loadTracksBtn" type="button">Load</button>
               <button class="btn btn--ghost btn--sm" id="disconnectBtn" type="button">Disconnect</button>
             </div>
           </div>
         </div>
       </details>
 
+      <p class="crate__msg" id="spotifyMsg" role="status" aria-live="polite" hidden></p>
+
       <div class="crate__tracks-head" id="tracksHead" hidden>
-        <span id="tracksCount">0 tracks</span>
+        <span class="libbar__count" id="haveCount">Have 0 of 0</span>
+        <span id="tracksCount" hidden>0 tracks</span>
         <button class="btn btn--ghost btn--sm" id="spotifyPlaylistBtn" type="button">Make Spotify playlist</button>
         <button class="btn btn--primary btn--sm" id="copyAllBtn" type="button">Copy all</button>
       </div>
       <ol class="searchlist" id="searchList"></ol>
 
       <div class="libbar" id="libBar" hidden>
-        <div class="libbar__row">
-          <span class="libbar__count" id="haveCount">Have 0 of 0</span>
-          <label class="switch">
-            <input type="checkbox" id="autoPullToggle" />
-            <span class="switch__track" aria-hidden="true"></span>
-            <span class="switch__label">Auto-pull from Soulseek</span>
-          </label>
-          <button class="btn btn--ghost btn--sm" id="pullNowBtn" type="button">Pull now</button>
-        </div>
-        <div class="libbar__row">
-          <span class="libbar__meta" id="libMeta">0 pulled, 0 unmatched</span>
-          <button class="btn btn--ghost btn--sm" id="convertBtn" type="button">Convert pulled tracks</button>
-          <button class="btn btn--primary btn--sm" id="zipBtn" type="button">Download zip</button>
-        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoPullToggle" />
+          <span class="switch__track" aria-hidden="true"></span>
+          <span class="switch__label">Auto-pull</span>
+        </label>
+        <button class="btn btn--ghost btn--sm" id="pullNowBtn" type="button">Pull now</button>
+        <span class="libbar__meta" id="libMeta">0 pulled</span>
+        <button class="btn btn--ghost btn--sm" id="convertBtn" type="button">Convert pulled</button>
+        <button class="btn btn--primary btn--sm" id="zipBtn" type="button">Download zip</button>
       </div>
-
-      <p class="crate__msg" id="spotifyMsg" hidden></p>
     </section>
 
     <main class="console">
@@ -185,7 +115,7 @@
             <span class="rail__count" id="queueCount">0</span>
           </div>
           <ul class="tracklist" id="queueList"></ul>
-          <p class="rail__hint" id="queueHint">Choose a folder to load tracks.</p>
+          <p class="rail__hint" id="queueHint">Empty</p>
         </div>
 
         <div class="rail__block rail__block--flagged">
@@ -194,7 +124,7 @@
             <span class="rail__count rail__count--warn" id="flaggedCount">0</span>
           </div>
           <ul class="tracklist tracklist--flagged" id="flaggedList"></ul>
-          <p class="rail__hint">Blank or unclear tags. Audiobox sets these aside instead of guessing.</p>
+          <p class="rail__hint">Unclear tags, set aside.</p>
         </div>
       </aside>
 
@@ -205,7 +135,7 @@
         </div>
 
         <div class="nameplate">
-          <span class="nameplate__from" id="trackFrom">Choose a folder of downloaded tracks to begin.</span>
+          <span class="nameplate__from" id="trackFrom">Choose a folder to convert.</span>
           <span class="nameplate__to" id="trackTo"></span>
         </div>
 
@@ -264,10 +194,50 @@
               <span class="metric__value metric__value--text" id="mSaved">--</span>
             </div>
           </div>
-          <p class="screen__note" id="analyseNote">BPM, key, and energy arrive in the next step.</p>
         </div>
       </section>
     </main>
+
+    <!-- The three folders the library moves tracks through, folded away because they are set
+         once. It opens itself when the Soulseek folder is missing, since nothing pulls then. -->
+    <details class="crate fold" id="foldersPanel">
+      <summary class="crate__head fold__summary">
+        <h2 class="eyebrow">Folders</h2>
+        <span class="crate__state" id="foldersState">Loading</span>
+      </summary>
+
+      <ol class="folders" id="folders">
+        <li class="folder" data-key="soulseekComplete">
+          <span class="folder__step" aria-hidden="true">From</span>
+          <div class="folder__detail">
+            <span class="crate__label">Soulseek downloads</span>
+            <span class="folder__path" data-path>Loading</span>
+            <span class="folder__note" data-note hidden></span>
+          </div>
+          <button class="btn btn--ghost btn--sm" type="button" data-pick>Change</button>
+        </li>
+        <li class="folder" data-key="incoming">
+          <span class="folder__step" aria-hidden="true">Through</span>
+          <div class="folder__detail">
+            <span class="crate__label">Staging</span>
+            <span class="folder__path" data-path>Loading</span>
+            <span class="folder__note" data-note hidden></span>
+          </div>
+          <button class="btn btn--ghost btn--sm" type="button" data-pick>Change</button>
+        </li>
+        <li class="folder" data-key="ready">
+          <span class="folder__step" aria-hidden="true">To</span>
+          <div class="folder__detail">
+            <span class="crate__label">Finished</span>
+            <span class="folder__path" data-path>Loading</span>
+            <span class="folder__note" data-note hidden></span>
+          </div>
+          <button class="btn btn--ghost btn--sm" type="button" data-pick>Change</button>
+        </li>
+      </ol>
+
+      <p class="crate__msg" id="foldersMsg" role="status" aria-live="polite" hidden></p>
+    </details>
 
   </div>
 

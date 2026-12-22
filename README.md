@@ -117,11 +117,11 @@ folder inside it.
 
 ### Work from a playlist
 
-The **Playlist to search list** panel turns a Spotify, Apple Music or SoundCloud playlist
+The **Playlist** panel turns a Spotify, Apple Music or SoundCloud playlist
 into a copy-paste list for searching on Soulseek, one `Artist - Title` per line, with a copy
-button on each.
+button on each that shows when you point at the row.
 
-Paste a playlist link and press **Load tracks**. No account and no setup are needed for a
+Paste a playlist link and press **Load**. No account and no setup are needed for a
 public playlist on any of the three. In Spotify, copy the link from the playlist's Share menu.
 In Apple Music, open the playlist, choose Share, then Copy Link; a playlist you made yourself
 has to be shared publicly for the link to work. On SoundCloud, open the set, choose Share,
@@ -149,7 +149,7 @@ then convert and rename the lot in one go.
 
 ### Folders
 
-The **Folders** panel sets the three folders Audiobox moves tracks through. Click **Change**
+The **Folders** panel, folded at the bottom of the page (click it to open), sets the three folders Audiobox moves tracks through. Click **Change**
 on any row to pick a folder.
 
 | Row | What it is |
@@ -172,7 +172,7 @@ the panel, and the app says so on the affected row.
 ## Reading your private playlists (optional)
 
 Pasting a link covers public playlists. To read your **own private Spotify** playlists, sign
-in under **Sign in to read your private playlists**.
+in under **Private Spotify playlists**.
 
 There is no equivalent for Apple Music or SoundCloud. Apple only issues the keys its API
 needs to members of the paid Apple Developer Program, and SoundCloud stopped issuing API keys
