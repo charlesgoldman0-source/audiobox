@@ -28,7 +28,11 @@ const QUALITY_WORD_RE = /[\[\(\{]\s*(?:cbr|vbr|v0|v2|lossless|hi-?res|hq|flac|wa
 // Promo junk. Ambiguous words only count when bracketed; only "free download" and
 // its variants are stripped bare, because they never appear in a real title.
 const PROMO_BRACKET_RE = /[\[\(\{]\s*(?:preview|teaser|exclusive|premiere|snippet|clip|out\s*now|buy\s*now|free\s*(?:dl|download)|freedl|f\.?d\.?l\.?|support(?:ed)?(?:\s*by[^\]\)\}]*)?)\s*[\]\)\}]/gi;
-const PROMO_PHRASE_RE = /\b(?:free\s*(?:dl|download)|freedl)\b/gi;
+// A bracketed shop or social note, such as "[BANDCAMP LINK IN BIO]" or "(buy link below)".
+const PROMO_LINK_RE = /[\[\(\{][^\]\)\}]*\b(?:link\s*in\s*(?:bio|description)|bandcamp|beatport|buy\s*link|link\s*below)\b[^\]\)\}]*[\]\)\}]/gi;
+// "(Official)" after an uploader's name, in English or Spanish.
+const OFFICIAL_RE = /\s*[\[\(\{]\s*(?:official|oficial)\s*[\]\)\}]/gi;
+const PROMO_PHRASE_RE =/\b(?:free\s*(?:dl|download)|freedl)\b/gi;
 
 const SCENE_RE = /[\[\(\{]\s*(?:WEB|VINYL|PROMO|RIP|SCENE|RETAIL|REPACK|REISSUE|REMASTER(?:ED)?|[12][09][0-9]{2})\s*[\]\)\}]/gi;
 const CATALOG_RE = /[\[\(\{]\s*[A-Z]{2,6}[\s-]?[0-9]{2,4}(?:[A-Z])?\s*[\]\)\}]/g;
@@ -88,6 +92,7 @@ function stripJunk(value) {
     .replace(QUALITY_FORMAT_RE, ' ')
     .replace(QUALITY_WORD_RE, ' ')
     .replace(PROMO_BRACKET_RE, ' ')
+    .replace(PROMO_LINK_RE, ' ')
     .replace(PROMO_PHRASE_RE, ' ')
     .replace(SCENE_RE, ' ')
     .replace(CATALOG_RE, ' ')
@@ -121,6 +126,27 @@ function normaliseDescriptors(value) {
   });
 }
 
+// A bare catalogue number left on the end of a title, as uploaders type it:
+// "The Last Sunset RDFY004". Capitals only, and either three or more letters with three
+// or four digits, or two letters with a zero-padded number, so "TB303" and "TR808" stay.
+const TRAILING_CATALOG_RE = /\s+(?:[A-Z]{3,6}-?\d{3,4}|[A-Z]{2}-?0\d{1,3})[A-Z]?$/;
+// A short capitals-only label tag in square brackets at the end: "Brown James [OBP]".
+const TRAILING_LABEL_TAG_RE = /\s*\[\s*([A-Z]{2,5})\s*\]$/;
+
+// Strips those two from the end of a title, in either order. Something must remain,
+// and a bracketed descriptor such as [VIP] or [DUB] is kept.
+function stripTrailingCodes(value) {
+  let out = value;
+  for (let i = 0; i < 2; i += 1) {
+    const tag = out.match(TRAILING_LABEL_TAG_RE);
+    if (tag && !DESCRIPTOR_WORDS.has(tag[1].toLowerCase()) && out.length > tag[0].length) {
+      out = out.slice(0, -tag[0].length).trim();
+    }
+    out = out.replace(TRAILING_CATALOG_RE, '').trim();
+  }
+  return out.replace(TRIM_SEP_RE, '').trim() || value;
+}
+
 export function cleanTitle(raw) {
   let value = hygiene(raw);
 
@@ -137,6 +163,7 @@ export function cleanTitle(raw) {
   value = value.replace(ORIGINAL_MIX_RE, ' ');
 
   value = value.replace(/\s+/g, ' ').replace(TRIM_SEP_RE, '').trim();
+  value = stripTrailingCodes(value);
   value = normaliseDescriptors(value);
   return { title: value, feats };
 }
@@ -144,7 +171,7 @@ export function cleanTitle(raw) {
 export function cleanArtist(raw, extraFeats = [], config = {}) {
   const splitConnectors = config.splitArtistConnectors !== false;
   let value = hygiene(raw);
-  value = stripJunk(value).replace(LEADING_TRACKNO_RE, '');
+  value = stripJunk(value).replace(OFFICIAL_RE, ' ').replace(LEADING_TRACKNO_RE, '');
 
   const parts = splitArtists(value, splitConnectors);
   for (const feat of extraFeats) parts.push(...splitArtists(feat, splitConnectors));

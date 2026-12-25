@@ -28,6 +28,15 @@ eq('bare promo word kept', cleanTitle('Exclusive Beach Resort').title, 'Exclusiv
 eq('bare out now kept', cleanTitle('Out Now Or Never').title, 'Out Now Or Never');
 eq('bracketed promo stripped', cleanTitle('Track (Out Now)').title, 'Track');
 eq('v2 suffix kept', cleanTitle('Acid Trip V2').title, 'Acid Trip V2');
+eq('bare trailing catalogue number stripped', cleanTitle('The Last Sunset RDFY004').title, 'The Last Sunset');
+eq('trailing label tag stripped', cleanTitle('Brown James [OBP]').title, 'Brown James');
+eq('label tag and catalogue number both stripped', cleanTitle('Deep Hours SGR087 [OBP]').title, 'Deep Hours');
+eq('drum machine name kept', cleanTitle('Acid TB303').title, 'Acid TB303');
+eq('bracketed VIP kept', cleanTitle('Roller [VIP]').title, 'Roller [Vip]');
+eq('code alone is kept rather than emptied', cleanTitle('RDFY004').title, 'RDFY004');
+eq('bracketed shop link note stripped', cleanTitle('Harry Collett Edit [BANDCAMP LINK IN BIO]').title, 'Harry Collett Edit');
+eq('official dropped from an artist name', cleanArtist('David San (Oficial)'), 'David San');
+eq('lowercase word with digits kept',cleanTitle('Room 101').title, 'Room 101');
 eq('bracketed v2 stripped', cleanTitle('Track [V2]').title, 'Track');
 eq('bracketed bitrate stripped', cleanTitle('Track (320kbps)').title, 'Track');
 eq('word-like tld kept', cleanTitle('Going.to The Store').title, 'Going.to The Store');
