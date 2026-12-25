@@ -74,6 +74,11 @@ function uploaderArtist(track) {
   return name;
 }
 
+// True when the name is credited inside a bracket of the text, as a remixer or editor is.
+function creditNames(text, name) {
+  return dropBracketCredits(`\u0000, ${name}`, text) === '\u0000';
+}
+
 // Builds the line from a track record. Exported for tests. Artist, in order of preference:
 // the label's publisher metadata, the "Artist - Title" split of the typed title, then the
 // uploader's own name. Nothing is ever made up; a line with no artist is still possible.
@@ -92,8 +97,18 @@ export function trackToLine(track) {
     if (parts.length > 2 && CATALOGUE_RE.test(parts[0])) parts.shift();
     if (parts.length > 2 && CATALOGUE_RE.test(parts[parts.length - 1])) parts.pop();
     if (parts.length >= 2) {
-      if (!artist) artist = parts[0];
-      title = parts.slice(1).join(' - ');
+      const same = (a, b) => cleanTitle(a).title.toLowerCase() === String(b).toLowerCase();
+      if (artist && same(parts[parts.length - 1], artist) && !same(parts[0], artist)) {
+        // Typed back to front, "Lay Low - DXNBY (DNBY001)": the known artist is the
+        // last part, so the song is everything before it.
+        title = parts.slice(0, -1).join(' - ');
+      } else {
+        // The label's artist field can name only the remixer: "Hart & Neenan - Heavy Duty
+        // (Kreature Remix)" listed under Kreature. The typed first part then wins.
+        if (artist && !same(parts[0], artist) && creditNames(parts.slice(1).join(' '), artist)) artist = '';
+        if (!artist) artist = parts[0];
+        title = parts.slice(1).join(' - ');
+      }
     }
   } else if (artist && pub.release_title) {
     title = tidy(pub.release_title);

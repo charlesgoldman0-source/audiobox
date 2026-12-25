@@ -42,6 +42,13 @@ test('splits a typed Artist - Title and drops a catalogue code from either end',
   assert.equal(trackToLine({ title: 'Hi-Fi Lover' }).line, 'Hi-Fi Lover');
   assert.equal(trackToLine({ title: 'Rossi. – Little Man' }).line, 'Rossi - Little Man');
   assert.equal(trackToLine({ title: 'SOSA — Funkboy' }).line, 'SOSA - Funkboy');
+
+test('reads a title typed back to front, and a label artist that is only the remixer', () => {
+  assert.equal(trackToLine({ title: 'Lay Low - DXNBY (DNBY001)', publisher_metadata: { artist: 'DXNBY' } }).line, 'DXNBY - Lay Low');
+  assert.equal(trackToLine({ title: 'What Can I Do - DXNBY', publisher_metadata: { artist: 'DXNBY' } }).line, 'DXNBY - What Can I Do');
+  assert.equal(trackToLine({ title: 'Hart & Neenan - Heavy Duty (Kreature Remix)', publisher_metadata: { artist: 'Kreature' } }).line, 'Hart & Neenan - Heavy Duty (Kreature Remix)');
+  assert.equal(trackToLine({ title: 'DXNBY - Pathways', publisher_metadata: { artist: 'DXNBY' } }).line, 'DXNBY - Pathways');
+});
 });
 
 test('strips promo wording and falls back to the uploader only when it looks like an artist', () => {
