@@ -31,7 +31,7 @@ test('builds Artist - Title lines from the track section, one link per artist', 
   const out = tracksFromPage(html);
   assert.equal(out.name, 'My Set');
   assert.deepEqual(out.tracks.map((t) => t.line), [
-    'Drake, Don Toliver - Solar Eclipse',
+    'Drake & Don Toliver - Solar Eclipse',
     'Davor Tosovic - Envelope Depth (Liuos Remodel)',
     'Solo Act - Deep Water',
   ]);

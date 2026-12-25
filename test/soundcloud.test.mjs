@@ -37,7 +37,7 @@ test('label metadata wins over the typed title', () => {
 test('splits a typed Artist - Title and drops a catalogue code from either end', () => {
   assert.equal(trackToLine({ title: 'Gaskin - Closer ep - uts20' }).line, 'Gaskin - Closer ep');
   assert.equal(trackToLine({ title: 'VOY012 - Some Act - Night Drive' }).line, 'Some Act - Night Drive');
-  assert.equal(trackToLine({ title: 'Josh Baker & Kieran Morgan - Together' }).line, 'Josh Baker, Kieran Morgan - Together');
+  assert.equal(trackToLine({ title: 'Josh Baker & Kieran Morgan - Together' }).line, 'Josh Baker & Kieran Morgan - Together');
   assert.equal(trackToLine({ title: 'Julian Fijma- Late Night Schemes' }).line, 'Julian Fijma - Late Night Schemes');
   assert.equal(trackToLine({ title: 'Hi-Fi Lover' }).line, 'Hi-Fi Lover');
   assert.equal(trackToLine({ title: 'Rossi. – Little Man' }).line, 'Rossi - Little Man');
@@ -51,7 +51,7 @@ test('strips promo wording and falls back to the uploader only when it looks lik
   assert.equal(trackToLine({ title: 'Neem De Tijd', user: { username: 'Across Boundaries' } }).line, 'Across Boundaries - Neem De Tijd');
   assert.equal(trackToLine({ title: 'Night Drive', user: { username: 'Solid Grooves Records' } }).artist, '');
   assert.equal(trackToLine({ title: 'Gaskin - Closer', user: { username: 'Some Label Records' } }).line, 'Gaskin - Closer');
-  assert.equal(trackToLine({ title: 'Niclas, lerg - Ground Zero (Fedo Remix)', publisher_metadata: { artist: 'Junjo Records' } }).line, 'Niclas, lerg - Ground Zero (Fedo Remix)');
+  assert.equal(trackToLine({ title: 'Niclas, lerg - Ground Zero (Fedo Remix)', publisher_metadata: { artist: 'Junjo Records' } }).line, 'Niclas & lerg - Ground Zero (Fedo Remix)');
   assert.equal(trackToLine({ title: 'Ground Zero (Fedo Remix)', publisher_metadata: { artist: 'Junjo Records' }, user: { username: 'Junjo Records' } }).artist, '');
   assert.equal(trackToLine({ title: 'My Paradise **FREE DL**', publisher_metadata: { artist: 'The Trip' } }).line, 'The Trip - My Paradise');
   assert.equal(trackToLine({ title: 'Night Drive (Out Now on Solid Grooves)', publisher_metadata: { artist: 'Someone' } }).line, 'Someone - Night Drive');
@@ -67,7 +67,7 @@ test('accepts single track links and keeps set links apart', () => {
 test('reads one track out of a track page', () => {
   const html = page([{ hydratable: 'sound', data: { id: 7, title: 'Dan White & Aleya Mae - Mesmerise', publisher_metadata: { artist: 'Dan White, Aleya Mae' } } }]);
   assert.equal(soundFromPage(html).id, 7);
-  assert.equal(trackToLine(soundFromPage(html)).line, 'Dan White, Aleya Mae - Mesmerise');
+  assert.equal(trackToLine(soundFromPage(html)).line, 'Dan White & Aleya Mae - Mesmerise');
   assert.throws(() => soundFromPage(page([{ hydratable: 'user', data: {} }])), /did not open as a track/);
 });
 
