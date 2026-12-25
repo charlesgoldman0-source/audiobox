@@ -6,7 +6,7 @@
 //
 // AIFF detail that matters: node-taglib-sharp defaults a new tag to ID3v2.2. CDJs
 // are happiest with ID3v2.3, so we force it before saving. Multiple artists go in as
-// one comma-separated string so they land in a single TPE1 frame.
+// one string so they land in a single TPE1 frame.
 
 import taglib from 'node-taglib-sharp';
 import { parseFile } from 'music-metadata';
@@ -44,7 +44,7 @@ export function writeTags(path, { artist, title }, outputExt) {
   try {
     dropUnrenderableFrames(file);
     file.tag.title = title;
-    file.tag.performers = [artist]; // single comma-separated string => one TPE1 frame
+    file.tag.performers = [artist]; // single string => one TPE1 frame
     file.save();
   } finally {
     file.dispose();

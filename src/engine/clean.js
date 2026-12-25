@@ -1,7 +1,7 @@
 // Metadata cleaning.
 //
 // Two jobs: clean a Title (strip junk, keep mix/remix descriptors, pull "feat. X"
-// out) and clean an Artist (normalise multiple artists to a comma-separated list).
+// out) and clean an Artist (normalise multiple artists: two joined by " & ", three or more comma separated).
 // The app never invents data: if embedded tags are blank, it parses the filename
 // only when the filename clearly reads "Artist - Title", otherwise it flags the file.
 //
@@ -186,7 +186,7 @@ export function cleanArtist(raw, extraFeats = [], config = {}) {
     seen.add(key);
     out.push(part);
   }
-  return out.join(', ');
+  return joinArtists(out);
 }
 
 function splitArtists(value, splitConnectors = true) {
@@ -204,13 +204,31 @@ function splitArtists(value, splitConnectors = true) {
 // "Davor Tosovic, Liuos - Envelope Depth (Liuos Remodel)" becomes
 // "Davor Tosovic - Envelope Depth (Liuos Remodel)". Never drop the only artist, and leave
 // "feat." brackets alone (a featured artist is a different relationship).
+// Every source (file tags, Spotify, Apple Music, SoundCloud) passes through here, so it
+// also gives the artist list its final form through joinArtists.
 export function dropBracketCredits(artistStr, title) {
-  const artists = String(artistStr || '').split(',').map((a) => a.trim()).filter(Boolean);
-  if (artists.length < 2) return artistStr;
+  const artists = splitArtistList(artistStr);
+  if (artists.length < 2) return String(artistStr || '').trim();
   const credits = creditBracketText(title);
-  if (!credits) return artistStr;
+  if (!credits) return joinArtists(artists);
   const kept = artists.filter((a) => !nameAppearsIn(a, credits));
-  return (kept.length ? kept : artists).join(', ');
+  return joinArtists(kept.length ? kept : artists);
+}
+
+// Two artists read "Artist One & Artist Two"; three or more are comma separated,
+// "Artist One, Artist Two, Artist Three".
+export function joinArtists(list) {
+  const names = list.map((a) => String(a).trim()).filter(Boolean);
+  return names.length === 2 ? `${names[0]} & ${names[1]}` : names.join(', ');
+}
+
+// Reads a list written either way back into names. " & " only counts as a separator when
+// there is no comma, which is the two-artist form joinArtists writes; a name that holds an
+// ampersand inside a longer comma list is left whole.
+function splitArtistList(artistStr) {
+  const value = String(artistStr || '');
+  const parts = value.includes(',') ? value.split(',') : value.split(/\s+&\s+/);
+  return parts.map((a) => a.trim()).filter(Boolean);
 }
 
 function creditBracketText(title) {

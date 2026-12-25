@@ -16,8 +16,9 @@ The app takes a folder of downloaded tracks and, in one run:
    WAV and AIFF files are passed through untouched as audio.
 2. **Rewrites embedded metadata** to a fixed format every time. The CDJ reads the embedded
    Artist and Title tags, NOT the filename, so this is the part that matters most.
-   - Artist field: clean artist name. Multiple artists are comma separated
-     (for example "Artist One, Artist Two, Artist Three").
+   - Artist field: clean artist name. Two artists are joined with an ampersand
+     ("Artist One & Artist Two"); three or more are comma separated
+     ("Artist One, Artist Two, Artist Three"). `joinArtists` in src/engine/clean.js is the rule.
    - Title field: clean song name, junk stripped.
 3. **Renames the file** to match the tags: `Artist - Title` using the same artist
    convention as above.

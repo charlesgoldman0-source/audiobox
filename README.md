@@ -8,7 +8,7 @@ run it:
    WAV, AIFF and MP3 keep their own format.
 2. **Rewrites the embedded Artist and Title tags.** This is the part that matters, because a
    CDJ reads the tags, not the filename.
-3. **Renames each file to match:** `Artist - Title`, with several artists comma separated.
+3. **Renames each file to match:** `Artist - Title`, with two artists joined by & and three or more comma separated.
 
 It runs on your own machine and opens in your browser. Nothing is uploaded anywhere, and
 nothing is deleted: your originals stay where they are.

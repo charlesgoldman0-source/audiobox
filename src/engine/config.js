@@ -8,11 +8,11 @@ export const defaultConfig = {
   filenameFallback: true,
 
   // Featured artists: "move-to-artist" folds "feat. X" out of the title and into
-  // the comma-separated Artist field. "keep-in-title" leaves a normalised
+  // the Artist field. "keep-in-title" leaves a normalised
   // "(feat. X)" in the title instead.
   featMode: 'move-to-artist',
 
-  // Split artist names on " & ", " + ", " vs " into the comma-separated form. On by
+  // Split artist names on " & ", " + ", " vs " into separate names. On by
   // default because in this genre those almost always mark a collaboration, but a
   // single act whose name contains "&" (for example "Simon & Garfunkel") would be
   // split, so it can be turned off. Comma, semicolon, " / " and "feat." always split.
