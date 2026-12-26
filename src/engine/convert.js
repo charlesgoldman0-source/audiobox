@@ -34,14 +34,22 @@ export function convertOrPassthrough(input, output, inputExt) {
   // stays lossless, and the tag writer then writes a single clean ID3v2.3 tag.
   if (ext === '.aif' || ext === '.aiff') {
     const { ffmpeg } = detectFfmpeg();
+    // AIFF-C with little-endian samples ("sowt", which FFmpeg calls PCM byte swapped) would
+    // stay AIFF-C under a stream copy, and the tag writer refuses that form. Reordering the
+    // bytes into plain big-endian AIFF at the same depth keeps every sample identical.
+    const info = probe(input);
+    const bigEndian = /^pcm_s(8|16be|24be|32be)$/.test(info.codec_name || '');
+    const choice = bigEndian ? null : chooseEncoder(info);
     execFileSync(ffmpeg, [
       '-hide_banner', '-loglevel', 'error', '-y',
       '-i', input,
       '-map_metadata', '-1',
-      '-c:a', 'copy',
+      '-c:a', choice ? choice.encoder : 'copy',
       output,
     ]);
-    return { mode: 'passthrough' };
+    return choice
+      ? { mode: 'convert', encoder: choice.encoder, bits: choice.bits, sampleRate: info.sample_rate, sourceCodec: info.codec_name }
+      : { mode: 'passthrough' };
   }
 
   // FLAC: decode and re-encode to true lossless big-endian PCM AIFF.
