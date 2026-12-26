@@ -10,8 +10,11 @@ run it:
    CDJ reads the tags, not the filename.
 3. **Renames each file to match:** `Artist - Title`, with two artists joined by & and three or more comma separated.
 
-It runs on your own machine and opens in your browser. Nothing is uploaded anywhere, and
-nothing is deleted: your originals stay where they are.
+It can also turn a Spotify, Apple Music or SoundCloud playlist link into a checklist of
+track names, and tick off each track once its file is in your downloads folder.
+
+It runs on your own machine, in its own window. Nothing is uploaded anywhere, and nothing
+is deleted: your originals stay where they are.
 
 Audiobox does not download music. It starts from files already on your disk.
 
