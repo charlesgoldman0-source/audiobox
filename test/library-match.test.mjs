@@ -44,4 +44,11 @@ test('savedLine keeps the downloaded version descriptor', () => {
   assert.equal(checklist[0].savedLine, 'Daniel Meister - Girls (Frink Remix)');
 });
 
+test('a remixer listed as an artist moves into the title when the file is the remix', () => {
+  const checklist = [song("A.D.O.R. & Smokey Bubblin' B", 'Young World')];
+  const files = [file("A.D.O.R. - Young World (Smokey Bubblin' B Remix).flac", 'A.D.O.R.', "Young World (Smokey Bubblin' B Remix)")];
+  matchChecklist(checklist, files);
+  assert.equal(checklist[0].savedLine, "A.D.O.R. - Young World (Smokey Bubblin' B Remix)");
+});
+
 console.log(`\n${passed} library match tests passed`);

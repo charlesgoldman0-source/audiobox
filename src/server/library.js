@@ -14,7 +14,7 @@ import { homedir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readTags } from '../engine/tags.js';
-import { resolveMetadata } from '../engine/clean.js';
+import { resolveMetadata, dropBracketCredits } from '../engine/clean.js';
 import { defaultConfig } from '../engine/config.js';
 import { isAudioFile, sanitizeName } from '../engine/naming.js';
 import { composeTitle } from '../engine/process.js';
@@ -383,7 +383,8 @@ export function matchChecklist(checklist, files, used = new Set()) {
     // The name it will actually be saved as: Spotify base plus the descriptor for the
     // version you downloaded (keeps "(Kanedo Remix)" for the remix, drops "(Mixed)"
     // when you grabbed the plain version).
-    track.savedLine = `${track.artist} - ${composeTitle(track.title, file.name, file.title)}`.trim();
+    const savedTitle = composeTitle(track.title, file.name, file.title);
+    track.savedLine = `${dropBracketCredits(track.artist, savedTitle)} - ${savedTitle}`.trim();
     used.add(fi);
     claimed.add(ti);
   }

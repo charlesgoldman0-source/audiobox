@@ -11,7 +11,7 @@ import { copyFileSync, renameSync, existsSync, rmSync, readdirSync } from 'node:
 import { readTags, writeTags } from './tags.js';
 import { convertOrPassthrough } from './convert.js';
 import { probe } from './probe.js';
-import { resolveMetadata } from './clean.js';
+import { resolveMetadata, dropBracketCredits } from './clean.js';
 import { outputExtFor, buildFilename } from './naming.js';
 
 const TMP_PREFIX = '.audiobox-tmp-';
@@ -64,7 +64,10 @@ export async function planFile(path, config, override) {
     const fileClean = fileResolved.status === 'flagged' ? '' : fileResolved.title;
     let title = composeTitle(override.title, basename(path, ext), fileClean);
     if (override.vinyl) title = `${title} VINYL ONLY`;
-    resolved = { status: 'matched', artist: override.artist, title, source: 'Spotify' };
+    // The file can name a remixer the playlist lists only as an artist: "Young World" by
+    // A.D.O.R. and Smokey Bubblin' B, saved as the Smokey Bubblin' B Remix. Once the title
+    // carries the credit, the remixer leaves the artist field.
+    resolved = { status: 'matched', artist: dropBracketCredits(override.artist, title), title, source: 'Spotify' };
   } else {
     resolved = fileResolved;
   }
