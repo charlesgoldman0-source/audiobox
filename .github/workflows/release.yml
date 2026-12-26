@@ -11,7 +11,17 @@ permissions:
   contents: write
 
 jobs:
+  # Make the release once, before the builds start. Without this both builds create one at
+  # the same moment and the files end up split across two releases with the same tag.
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "${GITHUB_REF_NAME#v}" --notes ""
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
